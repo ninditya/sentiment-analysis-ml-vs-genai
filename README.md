@@ -26,8 +26,8 @@ Hipotesis: Model ML yang dilatih pada data spesifik domain (teks informal Indone
 ## How — Proses Pengembangan
 
 ### Dataset
-- **`train_preprocess.tsv.txt`** — 11.000 baris teks Twitter Bahasa Indonesia
-- Label: `positive` (6.416), `negative` (3.436), `neutral` (1.148) — imbalanced
+- **`train_preprocess.tsv.txt`** — 10.933 baris teks Twitter Bahasa Indonesia
+- Label: `positive` (6.383), `negative` (3.412), `neutral` (1.138) — imbalanced
 - Preprocessing: lowercase, hapus URL/angka/simbol, normalisasi kata alay, stopword removal
 
 ### Model 1 — Neural Network (TF-IDF + MLP)
@@ -61,15 +61,15 @@ Hipotesis: Model ML yang dilatih pada data spesifik domain (teks informal Indone
 
 | Model | Accuracy | F1 Macro | Latency | Biaya tambahan/request |
 |---|---|---|---|---|
-| **LSTM (Bidirectional + L2)** | **0.9089** | **0.9053** | 0.25 ms/sample | **$0** (inference lokal) |
-| NN (TF-IDF + MLP + GridSearchCV) | 0.9050 | 0.8988 | 0.0007 ms/sample | **$0** (inference lokal) |
-| GenAI Zero-shot (Gemini 2.0 Flash Lite) | 0.8567 | 0.8449 | ~191 ms/sample | ~$62/tahun* |
+| **LSTM (Bidirectional + L2)** | **0.9109** | **0.9067** | 0.25 ms/sample | **$0** (inference lokal) |
+| NN (TF-IDF + MLP + GridSearchCV) | 0.9050 | 0.8988 | 0.0008 ms/sample | **$0** (inference lokal) |
+| GenAI Zero-shot (Gemini 2.0 Flash Lite) | 0.8533 | 0.8404 | ~195 ms/sample | ~$62/tahun* |
 
 *Asumsi 10.000 request/hari. Model terbaik: Gemini 2.0 Flash Lite ($0.075/1M input token).
 
-**Catatan penting:** LSTM dan NN menghasilkan accuracy yang praktis setara pada test set penuh (~91%). Perbedaan utama: NN **~275.000x lebih cepat** dari GenAI API. Keunggulan LSTM ada pada pemahaman urutan kata.
+**Catatan penting:** LSTM dan NN menghasilkan accuracy yang praktis setara pada test set penuh (~91%). Perbedaan utama: NN **~244.000x lebih cepat** dari GenAI API. Keunggulan LSTM ada pada pemahaman urutan kata.
 
-**Kesimpulan:** Traditional ML unggul dalam akurasi (+11% vs GenAI zero-shot pada 300 eval set), kecepatan (~775x LSTM / ~273.000x NN vs GenAI API), dan biaya ($0 vs ~$62/tahun).
+**Kesimpulan:** Domain-trained ML unggul dalam akurasi (+7.7% vs GenAI zero-shot pada 300 eval set), kecepatan (~772x LSTM / ~244.000x NN vs GenAI API), dan biaya ($0 vs ~$62/tahun).
 
 ### Tantangan & Solusi
 
@@ -123,12 +123,12 @@ Kunci: `restore_best_weights=True` memastikan model menggunakan bobot dari epoch
 
 | Prompt Style | Accuracy (aktual) | Biaya API tambahan/tahun* |
 |---|---|---|
-| **Zero-shot** | **85.67%** ← terbaik | **~$62** ← termurah |
-| Few-shot 3 contoh | 82.00% | ~$120 |
+| **Zero-shot** | **85.33%** ← terbaik | **~$62** ← termurah |
+| Few-shot 3 contoh | 82.67% | ~$120 |
 | Few-shot 5 contoh | 81.33% | ~$175 |
-| Few-shot 10 contoh | 82.00% | ~$268 |
-| Chain-of-Thought | 81.33% | ~$304 |
-| **ML LSTM (lokal, di server CRM)** | **96.7%** | **$0** |
+| Few-shot 10 contoh | 82.67% | ~$268 |
+| Chain-of-Thought | 82.33% | ~$304 |
+| **ML LSTM (lokal, di server CRM)** | **93.0%** | **$0** |
 
 *Asumsi 10.000 request/hari, Gemini 2.0 Flash Lite ($0.075/1M input token). ML tidak menambah biaya karena berjalan di infrastruktur CRM yang sudah ada.
 
@@ -152,25 +152,25 @@ Semua model dievaluasi pada **300 sample yang sama** dari test set untuk perband
 
 | Model | Pendekatan | Accuracy | F1 Macro | F1 Weighted |
 |---|---|---|---|---|
-| **LSTM (Bidirectional + L2)** | Traditional ML | **0.9667** | **0.9657** | **0.9668** |
+| **LSTM (Bidirectional + L2)** | Traditional ML | **0.9300** | **0.9328** | **0.9303** |
 | NN (TF-IDF + MLP + GridSearchCV) | Traditional ML | 0.8967 | 0.8930 | 0.8955 |
-| GenAI Zero-shot (Gemini 2.0 Flash Lite) | GenAI Prompting | 0.8567 | 0.8449 | 0.8573 |
+| GenAI Zero-shot (Gemini 2.0 Flash Lite) | GenAI Prompting | 0.8533 | 0.8404 | 0.8532 |
 
 ### Kecepatan Inference
 
 | Model | Latency | Perbandingan vs GenAI |
 |---|---|---|
-| NN (TF-IDF + MLP) | **0.0007 ms/sample** | ~273.000x lebih cepat |
-| LSTM (Bidirectional) | 0.25 ms/sample | ~775x lebih cepat |
-| GenAI Zero-shot | ~191 ms/sample | baseline |
+| NN (TF-IDF + MLP) | **0.0008 ms/sample** | ~244.000x lebih cepat |
+| LSTM (Bidirectional) | 0.25 ms/sample | ~772x lebih cepat |
+| GenAI Zero-shot | ~195 ms/sample | baseline |
 
 ### Per-class Performance LSTM (Best Model)
 
 | Label | Precision | Recall | F1-score | Support |
 |---|---|---|---|---|
-| negative | 0.85 | 0.82 | 0.84 | 997 |
-| neutral | 0.95 | 0.97 | 0.96 | 1.035 |
-| positive | 0.92 | 0.92 | 0.92 | 1.930 |
+| negative | 0.83 | 0.86 | 0.84 | 997 |
+| neutral | 0.96 | 0.95 | 0.96 | 1.035 |
+| positive | 0.93 | 0.92 | 0.92 | 1.930 |
 | **accuracy** | | | **0.91** | **3.962** |
 
 ### Analisis Biaya per Request (Konteks: CRM Chatbot)
@@ -179,13 +179,13 @@ Asumsi: server CRM sudah ada. Perbandingan hanya pada **biaya tambahan per anali
 
 | Pendekatan | Biaya per request | Biaya 10.000 request/hari | Accuracy |
 |---|---|---|---|
-| **Traditional ML LSTM (lokal)** | **$0** (inference gratis di server CRM) | **$0/hari** | **96.7%** |
-| GenAI Zero-shot (Gemini 2.0 Flash Lite) | ~$0.0000169 | ~$0.17/hari (~$62/tahun) | 85.7% |
-| GenAI Chain-of-Thought (Gemini 2.0 Flash Lite) | ~$0.0000833 | ~$0.83/hari (~$304/tahun) | 81.3% |
+| **Traditional ML LSTM (lokal)** | **$0** (inference gratis di server CRM) | **$0/hari** | **93.0%** |
+| GenAI Zero-shot (Gemini 2.0 Flash Lite) | ~$0.0000169 | ~$0.17/hari (~$62/tahun) | 85.3% |
+| GenAI Chain-of-Thought (Gemini 2.0 Flash Lite) | ~$0.0000833 | ~$0.83/hari (~$304/tahun) | 82.3% |
 
 > **Insight utama:** ML tidak menambah biaya per-request sama sekali karena berjalan di server CRM yang sudah ada. GenAI menambah tagihan API setiap kali ada pesan yang dianalisis — makin ramai chatbot-nya, makin besar tagihannya.
 
-**Temuan penting:** Memperpanjang prompt (few-shot, CoT) justru **menurunkan** akurasi GenAI karena domain mismatch — contoh e-commerce tidak relevan untuk tweet. Zero-shot adalah strategi optimal sekaligus termurah. ML tetap unggul dengan selisih +11% akurasi dan tanpa biaya per-request.
+**Temuan penting:** Memperpanjang prompt (few-shot, CoT) justru **menurunkan** akurasi GenAI karena domain mismatch — contoh e-commerce tidak relevan untuk tweet. Zero-shot adalah strategi optimal sekaligus termurah. ML tetap unggul dengan selisih +7.7% akurasi dan tanpa biaya per-request.
 
 ---
 
@@ -223,7 +223,7 @@ Asumsi: server CRM sudah ada. Perbandingan hanya pada **biaya tambahan per anali
 
 3. **Test size berbeda antara NN (20%) dan LSTM (30%)** — evaluasi fair dilakukan pada 300 sample yang sama (Section 6), tapi standalone evaluation tiap model menggunakan test set yang berbeda.
 
-4. **Perbedaan LSTM vs NN secara praktis tidak signifikan** (0.9089 vs 0.9050 = 0.39% pada test set penuh) — insight yang lebih kuat: *model sederhana TF-IDF + MLP bisa menyamai LSTM pada task ini*, dengan inference ~350x lebih cepat.
+4. **Perbedaan LSTM vs NN secara praktis tidak signifikan** (0.9109 vs 0.9050 = 0.59% pada test set penuh) — insight yang lebih kuat: *model sederhana TF-IDF + MLP bisa menyamai LSTM pada task ini*, dengan inference ~316x lebih cepat.
 
 ### Future Work
 
