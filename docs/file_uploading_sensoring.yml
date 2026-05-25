@@ -1,6 +1,6 @@
 tags:
   - name: Sensoring Sentiment
-get:
+post:
   description: File yang akan diproses
 parameters:
   - name: file

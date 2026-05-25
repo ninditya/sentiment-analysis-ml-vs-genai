@@ -44,7 +44,9 @@ connection_model = sql.connect("database.db", check_same_thread=False)
 connection_data = sql.connect("database_sensoring.db", check_same_thread=False)
 
 max_features = 100000
-tokenizer = Tokenizer(num_words=max_features, split=' ',lower=True)
+file_tokenizer = open("LSTM_Files/TokenizerFile.pickle", "rb")
+tokenizer = pickle.load(file_tokenizer)
+file_tokenizer.close()
 sentiment = ['negative', 'neutral', 'positive']
 
 #Function Cleansing of Model 
@@ -144,12 +146,12 @@ def cleansing_model(text):
     return string
 
 # #Load LSTM_File
-lstm = open ("x_pad_sequences.pickle",'rb')
+lstm = open("LSTM_Files/x_pad_sequences.pickle", 'rb')
 lstm_file = pickle.load(lstm)
 lstm.close()
 
 # #Model file
-lstm_model = load_model("main_model_new1.h5")
+lstm_model = load_model("main_model_new.h5")
 
 
 #Load Model NN
@@ -267,18 +269,18 @@ def file_lstm():
         sentiment_result = sentiment[polarity]
         result.append(sentiment_result)
 
-        original_text_upload = df.data_bersih.to_list()
+    original_text_upload = df.data_bersih.to_list()
 
-        json_response = {
-            'status_code' : 200,
-            'description' : 'Hasil Prediksi LSTM Sentimen',
-            'data' : {
-                'tulisan' : original_text_upload,
-                'sentimen' : result
-            }
+    json_response = {
+        'status_code' : 200,
+        'description' : 'Hasil Prediksi LSTM Sentimen',
+        'data' : {
+            'tulisan' : original_text_upload,
+            'sentimen' : result
         }
-        response_data = jsonify(json_response)
-        return response_data
+    }
+    response_data = jsonify(json_response)
+    return response_data
     
 #NN Teks Endpoint
 @swag_from('docs/NN_text.yml',methods=['POST'])

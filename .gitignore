@@ -1,0 +1,44 @@
+# API Keys & Secrets
+.env
+*.env.*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Duplicate / root-level files (canonical versions are in subfolders)
+x_pad_sequences.pickle
+link.txt
+
+# Unused model/feature files (tidak dipakai app.py)
+NN_Files/feature_New.pickle
+NN_Files/feature_TFIDF.pickle
+NN_Files/model_NN.pickle
+NN_Files/model_NN_TFIDF_Dataset.pickle
+LSTM_Files/x_target.pickle
+
+# Scratch / temp files
+scratch_eval.py
+
+# Assignment template (bukan bagian proyek)
+\[For Students\] Lembar Jawaban Kalkulasi Neural Network.pdf
+
+# Notebook variant lama
+NN Code/NN_without_stopword.ipynb

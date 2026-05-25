@@ -1,6 +1,6 @@
 tags:
   - name: Analisa Sentimen Menggunakan NN
-get:
+post:
   description: Teks yang akan diproses
 parameters:
   - name: text
